@@ -4,7 +4,7 @@
 
 .eqv VGA_BASE		0xFF000000	# Endereço inicial do Bitmap Display, é o pixel 1 do display
 
-.eqv KB_CTROL		0xFF200000	# Registrador de controle do teclado (apenas o bit 0 indica tecla nova)
+.eqv KB_CTRL		0xFF200000	# Registrador de controle do teclado (apenas o bit 0 indica tecla nova)
 
 .eqv KB_DATA		0xFF200004	# Registrador de dados do teclado (ASCII da tecla)
 

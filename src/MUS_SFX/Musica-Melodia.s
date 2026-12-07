@@ -14,6 +14,10 @@ NOTAS: 62, 217, 69, 217, 62, 217, 67, 217, 62, 217, 65, 217, 62, 217, 64, 5142, 
 	li a2,26		# define o instrumento
 	li a3,100		# define o volume
 	
+	li a0,500		# passa a duracao para a pausa
+	li a7,32		# define a chamada de syscal para sleep
+	ecall			# chama o sistema para esperar meio segundo ate comecar
+
 ZERAR:	li t0,0			# zera o contador de notas
 	la s0,NOTAS		# define o endereco das notas
 	

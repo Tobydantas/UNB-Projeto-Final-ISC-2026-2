@@ -20,4 +20,5 @@
 # **Ainda não sei o endereço das outras cores, mas parece que existe um conversor que lê a imagem e converte os sprites pro código - João Pedro
 
 .eqv COR_PRETO		0x00
-.eqv COR_BRANCO		0xFF	
+.eqv COR_BRANCO		0xFF
+.eqv COR_VERMELHO	0x07

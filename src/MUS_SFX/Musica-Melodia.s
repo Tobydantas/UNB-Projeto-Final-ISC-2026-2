@@ -1,46 +1,171 @@
-# DIPTERA SONATA, MUSICA DA FASE INICIAL.
+
+# DIPTERA SONATA - SISTEMA DE MUSICA
+# Arquivo: diptera.s
 
 .data
-# Numero de Notas a tocar
+
+# Quantidade de notas
 NUM: .word 22
 
-# lista de nota,duracao,nota,duracao,nota,duracao,...
-# Notas do Synth da Musica, primeira parte
-NOTAS: 62, 217, 69, 217, 62, 217, 67, 217, 62, 217, 65, 217, 62, 217, 64, 5142, 62, 217, 60, 217, 62, 217, 71, 217, 62, 217, 69, 217, 62, 217, 67, 434, 62, 217, 70, 217, 69, 217, 67, 651, 65, 217, 64, 1928
+# Lista de notas e duracoes
+NOTAS: .word
+    62, 217,
+    69, 217,
+    62, 217,
+    67, 217,
+    62, 217,
+    65, 217,
+    62, 217,
+    64, 5142,
+    62, 217,
+    60, 217,
+    62, 217,
+    71, 217,
+    62, 217,
+    69, 217,
+    62, 217,
+    67, 434,
+    62, 217,
+    70, 217,
+    69, 217,
+    67, 651,
+    65, 217,
+    64, 1928
+
+# Variaveis de controle
+indice:     .word 0
+ponteiro:   .word 0
+proximo:    .word 0
+ativa:      .word 0
+
 
 .text
-	la s0,NUM		# define o endereco do numero de notas
-	lw s1,0(s0)		# le o numero de notas
-	li a2,26		# define o instrumento
-	li a3,100		# define o volume
-	
-	li a0,500		# passa a duracao para a pausa
-	li a7,32		# define a chamada de syscal para sleep
-	ecall			# chama o sistema para esperar meio segundo ate comecar
 
-ZERAR:	li t0,0			# zera o contador de notas
-	la s0,NOTAS		# define o endereco das notas
-	
-LOOP:	beq t0,s1, ZERAR	# contador chegou no final? entao  va para FIM
-	lw a0,0(s0)		# le o valor da nota
-	lw a1,4(s0)		# le a duracao da nota
-	li a7,31		# define a chamada de syscall para midiout
-	ecall			# toca a nota
-	
-	mv a0,a1		# passa a duracao da nota para a pausa
-	li a7,32		# define a chamada de syscal para sleep
-	ecall			# realiza uma pausa de a0 ms
-	
-	li t1,7			# t1 recebe 8, a nota em que tera maior pausa
-	bne t0,t1,NPAUSA 	# se o contador n eh igual a nota esperada, pula os comandos abaixo
-	li a0,1928		# passa a duracao da nota para a pausa
-	ecall			# realiza uma pausa de a0 ms
-	
-NPAUSA: addi s0,s0,8		# incrementa para o endereco da proxima nota
-	addi t0,t0,1		# incrementa o contador de notas
-	
-	j LOOP			# volta ao loop
-				
-	li a7,10		# define o syscall Exit
-	ecall			# exit
+# Exporta as rotinas para outros arquivos
+.globl music_init
+.globl music_update
 
+
+# -----------------------------------------
+# INICIALIZACAO DA MUSICA
+# -----------------------------------------
+
+music_init:
+
+    # Ponteiro recebe endereco das notas
+    la t0, NOTAS
+    la t1, ponteiro
+    sw t0, 0(t1)
+
+    # Zera o indice
+    la t0, indice
+    sw zero, 0(t0)
+
+    # Consulta o tempo atual
+    li a7, 30
+    ecall
+
+    # Inicio da musica daqui a 500 ms
+    addi a0, a0, 500
+
+    la t0, proximo
+    sw a0, 0(t0)
+
+    # Ativa a musica
+    li t0, 1
+    la t1, ativa
+    sw t0, 0(t1)
+
+    jr ra
+
+
+# -----------------------------------------
+# ATUALIZACAO DA MUSICA
+# Deve ser chamada continuamente pelo main
+# -----------------------------------------
+
+music_update:
+
+    # Verifica se a musica esta ativa
+    la t0, ativa
+    lw t1, 0(t0)
+
+    beqz t1, music_return
+
+    # Consulta o tempo atual
+    li a7, 30
+    ecall
+
+    mv t2, a0
+
+    # Carrega o horario da proxima nota
+    la t0, proximo
+    lw t3, 0(t0)
+
+    # Verifica se chegou a hora
+    sub t4, t2, t3
+    bltz t4, music_return
+
+    # Carrega a nota e sua duracao
+    la t0, ponteiro
+    lw t1, 0(t0)
+
+    lw a0, 0(t1)
+    lw a1, 4(t1)
+
+    # Atualiza o horario da proxima nota
+    la t0, proximo
+    lw t2, 0(t0)
+
+    add t2, t2, a1
+    sw t2, 0(t0)
+
+    # Incrementa o indice
+    la t0, indice
+    lw t3, 0(t0)
+
+    addi t3, t3, 1
+
+    # Verifica se chegou ao final
+    la t0, NUM
+    lw t1, 0(t0)
+
+    blt t3, t1, PROXIMA_NOTA
+
+    # Reinicia a musica
+    li t3, 0
+
+    la t1, NOTAS
+    la t0, ponteiro
+    sw t1, 0(t0)
+
+    j SALVAR_INDICE
+
+
+PROXIMA_NOTA:
+
+    # Avanca para a proxima nota
+    la t0, ponteiro
+    lw t1, 0(t0)
+
+    addi t1, t1, 8
+
+    sw t1, 0(t0)
+
+
+SALVAR_INDICE:
+
+    la t0, indice
+    sw t3, 0(t0)
+
+    # Reproduz a nota
+    li a2, 26       # Instrumento
+    li a3, 90      # Volume
+    li a7, 31       # MIDI assincrono
+
+    ecall
+
+
+music_return:
+
+    jr ra

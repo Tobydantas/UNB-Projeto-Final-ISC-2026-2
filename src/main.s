@@ -1,5 +1,6 @@
 .include "constants.s"
 
+
 .data
 
 # ESTATISTICAS INIMIGO 1
@@ -13,6 +14,9 @@ enemy_dx:	.word 2		# Velocidade horizontal (+2 direita, -2 esquerda)
 .globl main
 
 main:
+	# Inicializa Musica
+    	jal music_init
+    	
 	# 1. Inicializa cenario estatico
 	li	a0, COR_BRANCO
 	jal	clear_screen
@@ -82,6 +86,10 @@ game_loop:
 	blez	s9, enemy_bounce_right		# Se X <= 0 (bateu na esquerda), rebate para direita
 	li	t0, 304				# Limite direito (320 da tela - 16 do inimigo)
 	bge	s9, t0, enemy_bounce_left 	# Se X >= 304 (bateu na direita), rebate para esquerda
+    	
+    	# Atualiza musica no update
+    	jal music_update
+    	
 	j	draw_enemy			# Se nao bateu em nenhuma borda, vai desenhar
 
 enemy_bounce_right:
@@ -306,3 +314,5 @@ redraw_player:
 
 .include "engine/display.s"
 .include "engine/input.s"
+.include "MUS_SFX/Musica-Melodia.s"
+.include "MUS_SFX/EfeitosSonoros.s"

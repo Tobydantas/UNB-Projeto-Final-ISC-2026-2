@@ -1,7 +1,6 @@
 .include "constants.s"
 
-
-.data
+.data # Reserva espaços na memória
 
 # ESTATISTICAS INIMIGO 1
 
@@ -10,24 +9,22 @@ enemy_x:	.word 152	# Posicao X inicial
 enemy_y:	.word 60	# Posicao Y inicial
 enemy_dx:	.word 2		# Velocidade horizontal (+2 direita, -2 esquerda)
 
+# ESTATISTICAS PLAYER
+
+player_hp: .word 3		# O jogador começa com três vidas
+invuln_timer: .word 0		# Tempo de invencibilidade após receber dano, 0 = pode receber dano
+
 .text
 .globl main
 
 main:
-	# Inicializa Musica
-    	jal music_init
-    	
 	# 1. Inicializa cenario estatico
 	li	a0, COR_BRANCO
 	jal	clear_screen
 
-	# Barra superior da HUD (y=0 ate y=31)
-	li	a0, 0
-	li	a1, 0
-	li	a2, 320
-	li	a3, 32
-	li	a4, COR_PRETO
-	jal	draw_rect
+	# Carrega a barra superior da HUD (Atualizado com a vida do personagem)
+	
+	jal draw_hud
 
 	# 2. Posicao inicial do jogador (s0 = x, s1 = y)
 	li	s0, 152
@@ -59,7 +56,7 @@ game_loop:
 	blt	t0, t1, game_loop
 	mv	s8, a0			# Atualiza tempo do frame atual
 
-	# ATUALIZA O INIMIGO 1 (Se enemy_ativo == 1)
+	# 3. ATUALIZA O INIMIGO 1 (Se enemy_ativo == 1)
 	
 	la	t0, enemy_ativo		# Carrega o endereco da variavel
 	lw	t1, 0(t0)		# (1 = vivo, 0 = morto)
@@ -86,10 +83,6 @@ game_loop:
 	blez	s9, enemy_bounce_right		# Se X <= 0 (bateu na esquerda), rebate para direita
 	li	t0, 304				# Limite direito (320 da tela - 16 do inimigo)
 	bge	s9, t0, enemy_bounce_left 	# Se X >= 304 (bateu na direita), rebate para esquerda
-    	
-    	# Atualiza musica no update
-    	jal music_update
-    	
 	j	draw_enemy			# Se nao bateu em nenhuma borda, vai desenhar
 
 enemy_bounce_right:
@@ -103,6 +96,7 @@ enemy_bounce_left:
 
 draw_enemy:
 	# Salva os valores atualizados de volta na memoria RAM
+	
 	la	t2, enemy_x
 	sw	s9, 0(t2)		# Grava o novo X na RAM
 	la	t4, enemy_dx
@@ -115,6 +109,47 @@ draw_enemy:
 	li	a3, 16			# Altura (16 px)
 	li	a4, COR_VERMELHO	# Cor vermelha (0x07)
 	jal	draw_rect
+# --------------------------------------------------------------------------------
+	la t0, invuln_timer	#carrega o timer de invencibilidade no registrador
+	lw t1, 0(t0)		# le o endereço em t0 guarda em t1 (o 0 e o deslocamento em bytes)
+	beqz t1, check_player_hit	# Se timer = 0 jogador pode tomar dano
+	
+	# Se ainda esta imune, diminui 1 frame do timer e pula colisao
+	addi t1, t1, -1
+	sw t1, 0(t0)
+	j update_shot
+	
+	check_player_hit:
+	
+	# Teste de colisao entre inimigo e jogador
+	addi	t2, s9, 16
+	ble	t2, s0, update_shot	# Inimigo totalmente a esquerda do jogador
+	addi	t2, s0, 16
+	bge	s9, t2, update_shot	# Inimigo totalmente a direita do jogador
+	addi	t2, s10, 16
+	ble	t2, s1, update_shot	# Inimigo totalmente acima do jogador
+	addi	t2, s1, 16
+	bge	s10, t2, update_shot	# Inimigo totalmente abaixo do jogador
+
+	# Se houve colisao jogador perde 1 vida
+	la	t0, player_hp
+	lw	t1, 0(t0)
+	addi	t1, t1, -1
+	sw	t1, 0(t0)
+
+	# Ativa 30 frames de invencibilidade
+	la	t2, invuln_timer
+	li	t3, 30
+	sw	t3, 0(t2)
+
+	# Atualiza os coracoes na HUD
+	jal	draw_hud
+
+	# Verifica se as vidas chegaram a 0 (Game Over)
+	la	t0, player_hp
+	lw	t1, 0(t0)
+	blez	t1, game_over
+
 
 update_shot:				# Rotulo de destino caso o inimigo ja esteja morto
 
@@ -311,8 +346,73 @@ redraw_player:
 	jal	draw_rect
 
 	j	game_loop
+	
+# rotinas auxiliares de hud e de game over
+
+draw_hud:
+	addi	sp, sp, -4		# Abre espaco de 4 bytes na pilha
+	sw	ra, 0(sp)		# Salva o valor atual de ra nesse espaco
+	
+	# Fundo preto do HUD x=0, y=0, 320x32
+	
+	li a0, 0
+	li a1, 0
+	li a2, 320
+	li a3, 32
+	li a4, COR_PRETO
+	jal draw_rect
+	
+	# Le quantidade atual de vidas
+	la t0, player_hp
+	lw t1, 0(t0)
+	blez t1, hud_done	# se 0 vidas, não desenha nenhum coração
+	
+	# coracao 1 x=10, y=10, 12x12, vermelho
+	li a0, 10
+	li a1, 10
+	li a2, 12
+	li a3, 12
+	li a4, COR_VERMELHO
+	jal draw_rect
+	
+	la t0, player_hp
+	lw t1, 0(t0)
+	li	t2, 2
+	blt	t1, t2, hud_done	# Se tem menos de 2 vidas para aqui
+
+	# Coracao 2 x=28, y=10, 12x12, vermelho
+	li	a0, 28
+	li	a1, 10
+	li	a2, 12
+	li	a3, 12
+	li	a4, COR_VERMELHO
+	jal	draw_rect
+
+	la	t0, player_hp
+	lw	t1, 0(t0)
+	li	t2, 3
+	blt	t1, t2, hud_done	# Se tem menos de 3 vidas para aqui
+
+	# Coracao 3 (x=46, y=10, 12x12, vermelho)
+	li	a0, 46
+	li	a1, 10
+	li	a2, 12
+	li	a3, 12
+	li	a4, COR_VERMELHO
+	jal	draw_rect
+
+hud_done:
+	lw	ra, 0(sp)		# Restaura endereco de ra (return adress) original da pilha
+	addi	sp, sp, 4		# fecha os 4 bytes
+	ret				# volta o game_loop
+
+# game_over: Pinta a tela de vermelho escuro e encerra o programa
+game_over:
+	li	a0, COR_VERMELHO
+	jal	clear_screen
+	li	a7, 10
+	ecall
+
 
 .include "engine/display.s"
 .include "engine/input.s"
-.include "MUS_SFX/Musica-Melodia.s"
-.include "MUS_SFX/EfeitosSonoros.s"

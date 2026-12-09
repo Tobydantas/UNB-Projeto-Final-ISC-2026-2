@@ -44,6 +44,7 @@ main:
 	li	a3, 16
 	li	a4, COR_PRETO
 	jal	draw_rect
+    jal music_init
 
 	# LOOP PRINCIPAL (Com controle de tempo - 30ms por frame)
 game_loop:
@@ -63,6 +64,7 @@ game_loop:
 
 	# 5. LEITURA DO TECLADO E JOGADOR (gameplay/player.s)
 	jal	update_player
+    jal music_update
 
 	j	game_loop
 
@@ -78,3 +80,5 @@ game_over:
 .include "gameplay/enemies.s"
 .include "gameplay/projectiles.s"
 .include "gameplay/player.s"
+.include "data/sounds.s"
+.include "engine/audio.s"

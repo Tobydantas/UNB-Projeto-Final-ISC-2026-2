@@ -55,6 +55,7 @@ update_shot:
 	# SE PASSOU PELOS 4 TESTES ACIMA, HOUVE IMPACTO!
 	la	t0, enemy_ativo
 	sw	zero, 0(t0)		# Grava 0 em enemy_ativo (marca inimigo como morto)
+    jal SFX_DEATH1
 
 	# Apaga o inimigo da tela pintando ele de branco
 	mv	a0, t3			# X do inimigo

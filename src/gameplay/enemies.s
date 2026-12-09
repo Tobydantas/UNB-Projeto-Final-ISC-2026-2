@@ -81,6 +81,7 @@ check_player_hit:
 	lw	t1, 0(t0)
 	addi	t1, t1, -1
 	sw	t1, 0(t0)
+    jal SFX_HIT
 
 	# Ativa 30 frames de invencibilidade
 	la	t2, invuln_timer

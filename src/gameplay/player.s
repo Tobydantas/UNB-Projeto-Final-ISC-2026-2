@@ -49,6 +49,7 @@ check_input:
 shoot_up:
 	bnez	s3, redraw_player		# So atira se nao houver tiro ativo
 	li	s3, 1
+    jal SFX_SHOOT
 	addi	s4, s0, 6			# Centro X do jogador
 	addi	s5, s1, -4			# Logo acima do jogador
 	li	s6, 0
@@ -58,6 +59,7 @@ shoot_up:
 shoot_down:
 	bnez	s3, redraw_player
 	li	s3, 1
+    jal SFX_SHOOT
 	addi	s4, s0, 6
 	addi	s5, s1, 16			# abaixo do jogador
 	li	s6, 0
@@ -67,6 +69,7 @@ shoot_down:
 shoot_left:
 	bnez	s3, redraw_player
 	li	s3, 1
+    jal SFX_SHOOT
 	addi	s4, s0, -4			# a esquerda
 	addi	s5, s1, 6
 	li	s6, -6
@@ -76,6 +79,7 @@ shoot_left:
 shoot_right:
 	bnez	s3, redraw_player
 	li	s3, 1
+    jal SFX_SHOOT
 	addi	s4, s0, 16			# a direita
 	addi	s5, s1, 6
 	li	s6, 6

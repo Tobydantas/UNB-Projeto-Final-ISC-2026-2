@@ -1,6 +1,6 @@
 
 # DIPTERA SONATA - SISTEMA DE MUSICA
-# Arquivo: diptera.s
+# Arquivo: sounds.s
 
 .data
 

@@ -128,6 +128,8 @@ update_player_done:
 
 # rotinas auxiliares de hud
 
+# rotinas auxiliares de hud
+
 draw_hud:
 	addi	sp, sp, -4		# Abre espaco de 4 bytes na pilha
 	sw	ra, 0(sp)		# Salva o valor atual de ra nesse espaco
@@ -145,41 +147,42 @@ draw_hud:
 	lw	t1, 0(t0)
 	blez	t1, hud_done		# se 0 vidas, não desenha nenhum coração
 	
-	# coracao 1 x=10, y=10, 12x12, vermelho
+	# coracao 1 x=10, y=10, 12x12
 	li	a0, HEART_1_X
 	li	a1, HEART_Y
 	li	a2, HEART_W
 	li	a3, HEART_H
-	li	a4, COR_VERMELHO
-	jal	draw_rect
+	la	a4, sprite_heart
+	jal	draw_sprite
 	
 	la	t0, player_hp
 	lw	t1, 0(t0)
 	li	t2, 2
 	blt	t1, t2, hud_done	# Se tem menos de 2 vidas para aqui
 
-	# Coracao 2 x=28, y=10, 12x12, vermelho
+	# Coracao 2 x=28, y=10, 12x12
 	li	a0, HEART_2_X
 	li	a1, HEART_Y
 	li	a2, HEART_W
 	li	a3, HEART_H
-	li	a4, COR_VERMELHO
-	jal	draw_rect
+	la	a4, sprite_heart
+	jal	draw_sprite
 
 	la	t0, player_hp
 	lw	t1, 0(t0)
 	li	t2, 3
 	blt	t1, t2, hud_done	# Se tem menos de 3 vidas para aqui
 
-	# Coracao 3 (x=46, y=10, 12x12, vermelho)
+	# Coracao 3 (x=46, y=10, 12x12)
 	li	a0, HEART_3_X
 	li	a1, HEART_Y
 	li	a2, HEART_W
 	li	a3, HEART_H
-	li	a4, COR_VERMELHO
-	jal	draw_rect
+	la	a4, sprite_heart
+	jal	draw_sprite
 
 hud_done:
 	lw	ra, 0(sp)		# Restaura endereco de ra (return adress) original da pilha
 	addi	sp, sp, 4		# fecha os 4 bytes
 	ret				# volta o game_loop
+

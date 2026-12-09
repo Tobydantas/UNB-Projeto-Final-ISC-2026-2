@@ -22,6 +22,7 @@
 .eqv COR_PRETO		0x00
 .eqv COR_BRANCO		0xFF
 .eqv COR_VERMELHO	0x07
+.eqv COR_TRANSPARENTE	0xFE		# Cor chave de transparência gerada pelo conversor HTML
 
 # Configurações do Jogador (tamanho 16x16)
 

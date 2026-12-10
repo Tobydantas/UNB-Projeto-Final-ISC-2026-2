@@ -83,3 +83,85 @@ sprite_next_row:
 
 sprite_end:
 	ret
+
+# draw_background: Preenche a area jogavel repetindo sprite_floor1 (16x16)
+draw_background:
+	addi	sp, sp, -12
+	sw	ra, 0(sp)
+	sw	s0, 4(sp)
+	sw	s1, 8(sp)
+
+	li	s1, HUD_H		# Comeca logo abaixo da HUD (y = 32)
+bg_row_loop:
+	li	t0, SCREEN_H
+	bge	s1, t0, bg_done
+	li	s0, 0			# x = 0
+
+bg_col_loop:
+	li	t0, SCREEN_W
+	bge	s0, t0, bg_next_row
+
+	mv	a0, s0
+	mv	a1, s1
+	li	a2, TILE_W
+	li	a3, TILE_H
+	la	a4, sprite_floor1
+	jal	draw_sprite
+
+	addi	s0, s0, TILE_W
+	j	bg_col_loop
+
+bg_next_row:
+	addi	s1, s1, TILE_H
+	j	bg_row_loop
+
+bg_done:
+	lw	ra, 0(sp)
+	lw	s0, 4(sp)
+	lw	s1, 8(sp)
+	addi	sp, sp, 12
+	ret
+
+# restore_floor: Restaura os pixels do piso (sprite_floor1) em uma area retangular (apaga rastro)
+# Entradas: a0 = x, a1 = y, a2 = largura, a3 = altura
+restore_floor:
+	li	t0, SCREEN_W
+	mul	t1, a1, t0
+	add	t1, t1, a0
+	li	t0, VGA_BASE
+	add	t1, t1, t0		# t1 = endereco inicial na VGA
+
+	la	t5, sprite_floor1	# Base do tile 16x16
+	li	t0, TILE_W
+	li	t2, 0			# dy = 0
+
+rf_row_loop:
+	bge	t2, a3, rf_end
+	mv	t3, t1			# Ponteiro VGA da linha atual
+
+	add	t6, a1, t2		# y_tela = y + dy
+	remu	t6, t6, t0		# y_tile = y_tela % 16
+	mul	t6, t6, t0		# offset_linha_tile = y_tile * 16
+
+	li	t4, 0			# dx = 0
+rf_col_loop:
+	bge	t4, a2, rf_next_row
+
+	add	a4, a0, t4		# x_tela = x + dx
+	remu	a4, a4, t0		# x_tile = x_tela % 16
+	add	a4, t6, a4		# indice no sprite_floor1 = y_tile*16 + x_tile
+	add	a4, t5, a4		# endereco do pixel no sprite_floor1
+	lbu	a5, 0(a4)		# le a cor original do chao
+	sb	a5, 0(t3)		# restaura na VGA
+
+	addi	t3, t3, 1
+	addi	t4, t4, 1
+	j	rf_col_loop
+
+rf_next_row:
+	addi	t1, t1, SCREEN_W
+	addi	t2, t2, 1
+	j	rf_row_loop
+
+rf_end:
+	ret

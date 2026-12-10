@@ -12,8 +12,7 @@ update_shot:
 	mv	a1, s5
 	li	a2, SHOT_W
 	li	a3, SHOT_H
-	li	a4, COR_BRANCO	# SUBSTITUIR QUANDO COLOCAR UM SPRITE DE FUNDO SE NÃO VAI FICAR UM BRANCO NO CENARIO
-	jal	draw_rect
+	jal restore_floor
 
 	# Movimenta o tiro
 	add	s4, s4, s6
@@ -62,8 +61,7 @@ update_shot:
 	mv	a1, t5			# Y do inimigo
 	li	a2, ENEMY_W		# Largura (16 px)
 	li	a3, ENEMY_H		# Altura (16 px)
-	li	a4, COR_BRANCO		# Cor do fundo
-	jal	draw_rect
+	jal restore_floor
 
 	j	destroy_shot		# Pula para destroy_shot para apagar o tiro tambem
 

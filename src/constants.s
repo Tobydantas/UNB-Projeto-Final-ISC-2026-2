@@ -16,6 +16,11 @@
 
 .eqv SCREEN_BYTES	76800		# Total de bytes da tela (320 x 240 = 76800)
 
+# Configurações de Cenário / Tiles
+
+.eqv TILE_W		16		# Largura do tile de cenário
+.eqv TILE_H		16		# Altura do tile de cenário
+
 # Paleta de Cores Básicas 8 bits (BB GGG RRR) - Blue, Green, Red
 # **Ainda não sei o endereço das outras cores, mas parece que existe um conversor que lê a imagem e converte os sprites pro código - João Pedro
 

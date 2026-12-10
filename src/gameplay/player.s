@@ -26,8 +26,7 @@ check_input:
 	mv	a1, s1			# Y atual do jogador
 	li	a2, PLAYER_W		# Largura (16 px)
 	li	a3, PLAYER_H		# Altura (16 px)
-	li	a4, COR_BRANCO		# Pinta com a cor do fundo para apagar o rastro
-	jal	draw_rect
+	jal restore_floor	
 
 	# Descobre para qual direcao mover (comparando s2 com o codigo ASCII)
 	li	t0, KEY_W		# ASCII 119 = w (cima)

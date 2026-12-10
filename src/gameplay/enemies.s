@@ -22,8 +22,7 @@ update_enemy:
 	mv	a1, s10			# Y antigo
 	li	a2, ENEMY_W		# Largura (16 px)
 	li	a3, ENEMY_H		# Altura (16 px)
-	li	a4, COR_BRANCO		# Cor do fundo - ALTERAR DEPOIS QUE COLOCAR PLANO DE FUNDO !!!!!!!!!!!!!!!!!!!!!!
-	jal	draw_rect
+	jal restore_floor
 
 	# Calcula nova posicao X e teste paredes laterais
 	add	s9, s9, s11			# X_novo = X_atual + velocidade (dx)

@@ -22,8 +22,9 @@ main:
 	li	a0, COR_BRANCO
 	jal	clear_screen
 
-	# Carrega a barra superior da HUD (Atualizado com a vida do personagem)
+	# Carrega a barra superior da HUD e o fundo
 	jal	draw_hud
+	jal	draw_background
 
 	# 2. Posicao inicial do jogador (s0 = x, s1 = y)
 	li	s0, PLAYER_START_X
